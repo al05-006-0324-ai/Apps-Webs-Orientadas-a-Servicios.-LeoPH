@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Inscripción - Kinder</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f8ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 600px;
+        }
+        h2 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box; /* Para que el padding no afecte el ancho */
+            font-size: 16px;
+        }
+        input:focus, select:focus {
+            border-color: #4CAF50;
+            outline: none;
+        }
+        /* Estilo específico para validar edad inválida visualmente */
+        input:invalid {
+            border-color: #e74c3c;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .note {
+            font-size: 0.85em;
+            color: #777;
+            margin-top: -10px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Formulario de Inscripción al Kinder</h2>
+    <form action="#" method="POST">
+        
+        <div class="form-group">
+            <label for="nombreInfante">Nombre completo del infante:</label>
+            <input type="text" id="nombreInfante" name="nombreInfante" required placeholder="Ej. Juan Pérez López">
+        </div>
+
+        <div class="form-group">
+            <label for="fechaNacimiento">Fecha de nacimiento:</label>
+            <input type="date" id="fechaNacimiento" name="fechaNacimiento" required>
+        </div>
+
+        <div class="form-group">
+            <label for="edad">Edad (Años cumplidos):</label>
+            <input type="number" id="edad" name="edad" min="3" max="5" required placeholder="Solo de 3 a 5 años">
+            <p class="note">* El sistema solo acepta niños de 3 a 5 años.</p>
+        </div>
+
+        <hr> <div class="form-group">
+            <label for="nombrePadre">Nombre del padre:</label>
+            <input type="text" id="nombrePadre" name="nombrePadre" required>
+        </div>
+
+        <div class="form-group">
+            <label for="nombreMadre">Nombre de la madre:</label>
+            <input type="text" id="nombreMadre" name="nombreMadre" required>
+        </div>
+
+        <hr> <div class="form-group">
+            <label for="domicilio">Domicilio (Calle y número):</label>
+            <input type="text" id="domicilio" name="domicilio" required>
+        </div>
+
+        <div class="form-group">
+            <label for="municipio">Municipio (Nayarit):</label>
+            <select id="municipio" name="municipio" required>
+                <option value="" disabled selected>-- Seleccione un municipio --</option>
+                <option value="Acaponeta">Acaponeta</option>
+                <option value="Ahuacatlán">Ahuacatlán</option>
+                <option value="Amatlán de Cañas">Amatlán de Cañas</option>
+                <option value="Bahía de Banderas">Bahía de Banderas</option>
+                <option value="Compostela">Compostela</option>
+                <option value="Del Nayar">Del Nayar</option>
+                <option value="Huajicori">Huajicori</option>
+                <option value="Ixtlán del Río">Ixtlán del Río</option>
+                <option value="Jala">Jala</option>
+                <option value="La Yesca">La Yesca</option>
+                <option value="Rosamorada">Rosamorada</option>
+                <option value="Ruíz">Ruíz</option>
+                <option value="San Blas">San Blas</option>
+                <option value="San Pedro Lagunillas">San Pedro Lagunillas</option>
+                <option value="Santa María del Oro">Santa María del Oro</option>
+                <option value="Santiago Ixcuintla">Santiago Ixcuintla</option>
+                <option value="Tecuala">Tecuala</option>
+                <option value="Tepic">Tepic</option>
+                <option value="Tuxpan">Tuxpan</option>
+                <option value="Xalisco">Xalisco</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="telefono">Teléfono fijo:</label>
+            <input type="tel" id="telefono" name="telefono" placeholder="Ej. 311-123-4567">
+        </div>
+
+        <div class="form-group">
+            <label for="celular">Teléfono celular:</label>
+            <input type="tel" id="celular" name="celular" required placeholder="Ej. 311-987-6543">
+        </div>
+
+        <div class="form-group">
+            <label for="email">Correo electrónico:</label>
+            <input type="email" id="email" name="email" required placeholder="nombre@ejemplo.com">
+        </div>
+
+        <button type="submit">Registrar Infante</button>
+
+    </form>
+</div>
+
+</body>
+</html>

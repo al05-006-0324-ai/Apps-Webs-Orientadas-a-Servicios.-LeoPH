@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>ChatGPT - Apiyi</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #343541;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .chat-container {
+            width: 100%;
+            max-width: 800px;
+            height: 90vh;
+            background: #444654;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .chat-header {
+            background: #343541;
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #565869;
+        }
+        .chat-header img {
+            width: 30px;
+            margin-right: 10px;
+            filter: invert(1);
+        }
+        .chat-header h2 {
+            font-size: 1.2rem;
+            font-weight: 400;
+            flex: 1;
+        }
+        .chat-header a {
+            color: #ccc;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+        .messages-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background: #343541;
+        }
+        .message {
+            display: flex;
+            max-width: 85%;
+        }
+        .message.user {
+            align-self: flex-end;
+            justify-content: flex-end;
+        }
+        .message.assistant {
+            align-self: flex-start;
+        }
+        .message .bubble {
+            padding: 12px 18px;
+            border-radius: 20px;
+            line-height: 1.5;
+            word-wrap: break-word;
+            white-space: pre-wrap;
+            font-size: 0.95rem;
+        }
+        .message.user .bubble {
+            background: #10a37f;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+        .message.assistant .bubble {
+            background: #444654;
+            color: white;
+            border-bottom-left-radius: 4px;
+            border: 1px solid #565869;
+        }
+        .typing-indicator {
+            background: #444654;
+            color: #aaa;
+            padding: 12px 18px;
+            border-radius: 20px;
+            border-bottom-left-radius: 4px;
+            border: 1px solid #565869;
+            display: inline-block;
+        }
+        .input-area {
+            display: flex;
+            padding: 20px;
+            background: #343541;
+            border-top: 1px solid #565869;
+            gap: 10px;
+        }
+        .input-area textarea {
+            flex: 1;
+            background: #40414f;
+            border: 1px solid #565869;
+            border-radius: 10px;
+            padding: 12px;
+            color: white;
+            font-size: 1rem;
+            resize: none;
+            outline: none;
+            font-family: inherit;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+        .input-area button {
+            background: #10a37f;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 24px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            align-self: flex-end;
+        }
+        .input-area button:hover {
+            background: #0e8c6f;
+        }
+        .input-area button:disabled {
+            background: #565869;
+            cursor: not-allowed;
+        }
+        .footer-note {
+            font-size: 0.7rem;
+            color: #777;
+            text-align: center;
+            padding: 5px;
+            background: #343541;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/0/04/ChatGPT_logo.svg" alt="ChatGPT">
+            <h2>ChatGPT</h2>
+            <a href="Examen-Unidad-2.html">← Regresar</a>
+        </div>
+
+        <div class="messages-area" id="messagesArea">
+            <!-- Mensaje de bienvenida -->
+            <div class="message assistant">
+                <div class="bubble">
+                    ¡Hola! Soy ChatGPT. Puedes preguntarme lo que quieras.
+                </div>
+            </div>
+        </div>
+
+        <div class="input-area">
+            <textarea id="userInput" placeholder="Escribe tu mensaje..." rows="1"></textarea>
+            <button id="sendBtn">Enviar</button>
+        </div>
+        <div class="footer-note">
+            ⚠️ La clave API está integrada en el código (no visible en la interfaz).
+        </div>
+    </div>
+
+    <script>
+        // Configuración de la API (clave oculta en el código)
+        const API_KEY = 'sk-ViKOJjKUvOZTMG6v706d14F90e21441b96F0267aAdC3C48f';
+        const API_URL = 'https://api.apiyi.com/v1/chat/completions';
+
+        const messagesArea = document.getElementById('messagesArea');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+
+        // Historial de mensajes para el contexto (opcional)
+        let conversationHistory = [
+            { role: "system", content: "Eres un asistente útil." }
+        ];
+
+        // Ajustar altura del textarea automáticamente
+        userInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight) + 'px';
+        });
+
+        // Función para añadir un mensaje al chat
+        function addMessage(role, content, isTyping = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message', role);
+            
+            const bubble = document.createElement('div');
+            bubble.classList.add('bubble');
+            bubble.textContent = content;
+            
+            if (isTyping) {
+                bubble.classList.add('typing-indicator');
+                bubble.textContent = 'Escribiendo...';
+            }
+            
+            messageDiv.appendChild(bubble);
+            messagesArea.appendChild(messageDiv);
+            
+            // Scroll al final
+            messagesArea.scrollTop = messagesArea.scrollHeight;
+            
+            return messageDiv;
+        }
+
+        // Función para eliminar el indicador de escritura
+        function removeTypingIndicator() {
+            const typing = document.querySelector('.typing-indicator');
+            if (typing) {
+                typing.parentElement.remove();
+            }
+        }
+
+        // Enviar mensaje
+        async function sendMessage() {
+            const userMessage = userInput.value.trim();
+            if (!userMessage) return;
+
+            // Deshabilitar botón y textarea mientras se procesa
+            sendBtn.disabled = true;
+            userInput.disabled = true;
+
+            // Mostrar mensaje del usuario
+            addMessage('user', userMessage);
+            userInput.value = '';
+            userInput.style.height = 'auto';
+
+            // Añadir a la historia
+            conversationHistory.push({ role: "user", content: userMessage });
+
+            // Mostrar indicador de escritura
+            const typingDiv = addMessage('assistant', 'Escribiendo...', true);
+
+            try {
+                // Preparar petición a la API
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': 'Bearer ' + API_KEY,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model: "gpt-3.5-turbo", // o el modelo que acepte Apiyi
+                        messages: conversationHistory,
+                        max_tokens: 500,
+                        temperature: 0.7
+                    })
+                });
+
+                // Eliminar indicador de escritura
+                removeTypingIndicator();
+
+                // Procesar respuesta
+                if (!response.ok) {
+                    // Intentar obtener texto de error
+                    const errorText = await response.text();
+                    let errorMsg = `Error ${response.status}`;
+                    try {
+                        const errorJson = JSON.parse(errorText);
+                        errorMsg = errorJson.error?.message || errorJson.message || errorText;
+                    } catch {
+                        errorMsg = errorText || response.statusText;
+                    }
+                    addMessage('assistant', '❌ ' + errorMsg);
+                    return;
+                }
+
+                const data = await response.json();
+                
+                // Extraer contenido del mensaje
+                let assistantMessage = '';
+                if (data.choices && data.choices[0] && data.choices[0].message) {
+                    assistantMessage = data.choices[0].message.content;
+                } else {
+                    // Si la respuesta no tiene el formato esperado, mostrar el JSON
+                    assistantMessage = 'Respuesta inesperada:\n' + JSON.stringify(data, null, 2);
+                }
+
+                // Añadir respuesta al chat
+                addMessage('assistant', assistantMessage);
+                
+                // Añadir a la historia
+                conversationHistory.push({ role: "assistant", content: assistantMessage });
+
+            } catch (error) {
+                removeTypingIndicator();
+                addMessage('assistant', '❌ Error de conexión: ' + error.message);
+            } finally {
+                // Rehabilitar inputs
+                sendBtn.disabled = false;
+                userInput.disabled = false;
+                userInput.focus();
+            }
+        }
+
+        // Evento click en botón
+        sendBtn.addEventListener('click', sendMessage);
+
+        // Evento Enter (sin shift) para enviar
+        userInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>

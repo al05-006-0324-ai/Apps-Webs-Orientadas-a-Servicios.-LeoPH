@@ -12,4 +12,3 @@ COPY app /usr/local/tomcat/webapps/app
 EXPOSE 8080
 
 # Comando para iniciar Tomcat
-CMD ["catalina.sh", "run"]
